@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101418">
+  <title>Volt Casino Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <aside class="rail">
+      <a class="brand" href="#roulette" aria-label="Volt Casino">
+        <span class="brand-mark">V</span>
+        <span class="brand-copy">
+          <strong>Volt</strong>
+          <small>casino demo</small>
+        </span>
+      </a>
+
+      <nav class="rail-nav" aria-label="Games">
+        <button class="nav-item active" data-game="roulette"><span class="nav-icon">R</span> Roulette</button>
+        <button class="nav-item" data-game="blackjack"><span class="nav-icon">B</span> Blackjack</button>
+        <button class="nav-item" data-game="mines"><span class="nav-icon">M</span> Mines</button>
+        <button class="nav-item" data-game="plinko"><span class="nav-icon">P</span> Plinko</button>
+      </nav>
+
+      <div class="rail-card">
+        <span>Demo only</span>
+        <strong>No real money</strong>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="ticker" id="ticker"></div>
+        <div class="wallet">
+          <span id="userName">Guest</span>
+          <strong><span id="balance">0</span> coins</strong>
+        </div>
+      </header>
+
+      <section class="auth-screen" id="authPanel">
+        <div class="auth-hero">
+          <p class="kicker">High quality HTML casino demo</p>
+          <h1>Original-style games with polished motion and fast rounds.</h1>
+          <p>Register a local demo account, pick a game, and play with virtual coins. Built for easy Vercel hosting.</p>
+        </div>
+
+        <form class="auth-card" id="authForm">
+          <div class="segmented">
+            <button type="button" class="segment active" data-mode="login">Login</button>
+            <button type="button" class="segment" data-mode="register">Register</button>
+          </div>
+          <label>Email<input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+          <label>Password<input id="password" type="password" autocomplete="current-password" minlength="4" placeholder="Minimum 4 characters" required></label>
+          <label id="nickWrap" class="hidden">Nickname<input id="nick" type="text" autocomplete="nickname" minlength="2" maxlength="18" placeholder="YourNick"></label>
+          <button class="primary" type="submit" id="authSubmit">Enter lobby</button>
+          <p class="form-note" id="authMessage">Need an account? Switch to Register.</p>
+        </form>
+      </section>
+
+      <section class="casino hidden" id="casino">
+        <aside class="bet-panel">
+          <div class="game-badge" id="gameBadge">Roulette</div>
+
+          <label class="field-label">Bet amount
+            <div class="bet-control">
+              <button type="button" class="mini-btn" id="halfBet">1/2</button>
+              <input id="betAmount" type="number" min="1" max="100000" value="25">
+              <button type="button" class="mini-btn" id="doubleBet">2x</button>
+            </div>
+          </label>
+
+          <div class="panel-row">
+            <span>Potential win</span>
+            <strong id="potentialWin">50 coins</strong>
+          </div>
+
+          <button class="primary play" id="playButton">Bet</button>
+          <div class="promo-control">
+            <input id="promoCode" type="text" placeholder="Promo code">
+            <button class="secondary" id="redeemPromo" type="button">Redeem</button>
+          </div>
+          <button class="secondary" id="statsButton" type="button">Game statistics</button>
+          <button class="ghost" id="logoutButton">Log out</button>
+
+          <div class="status-card">
+            <span id="roundState">Ready</span>
+            <p id="statusText">Choose a game, set your bet, and play.</p>
+          </div>
+        </aside>
+
+        <section class="game-surface active" id="roulette" aria-labelledby="rouletteTitle">
+          <div class="surface-head">
+            <div>
+              <p class="kicker">European roulette</p>
+              <h2 id="rouletteTitle">Fast wheel, clean bets</h2>
+            </div>
+            <div class="chip-row" id="rouletteChoices">
+              <button class="chip active" data-choice="red" data-multi="2">Red 2x</button>
+              <button class="chip" data-choice="black" data-multi="2">Black 2x</button>
+              <button class="chip" data-choice="even" data-multi="2">Even 2x</button>
+              <button class="chip" data-choice="odd" data-multi="2">Odd 2x</button>
+              <button class="chip" data-choice="low" data-multi="2">1-18 2x</button>
+              <button class="chip" data-choice="high" data-multi="2">19-36 2x</button>
+              <button class="chip" data-choice="zero" data-multi="36">Zero 36x</button>
+            </div>
+          </div>
+          <div class="roulette-stage">
+            <div class="wheel-light"></div>
+            <div class="roulette-pointer"></div>
+            <div class="roulette-ball-track" id="rouletteBallTrack">
+              <div class="roulette-ball" id="rouletteBall"></div>
+            </div>
+            <div class="wheel" id="wheel">
+              <div class="wheel-pockets" id="wheelPockets"></div>
+              <div class="wheel-center">
+                <span id="rouletteNumber">--</span>
+                <small id="rouletteColor">Spin</small>
+              </div>
+            </div>
+          </div>
+          <div class="roulette-table" id="rouletteTable"></div>
+          <div class="history-strip" id="rouletteHistory"></div>
+        </section>
+
+        <section class="game-surface" id="blackjack" aria-labelledby="blackjackTitle">
+          <div class="surface-head">
+            <div>
+              <p class="kicker">Blackjack</p>
+              <h2 id="blackjackTitle">Dealer stands on 17</h2>
+            </div>
+            <div class="chip-row">
+              <button class="chip action-hit" id="hitButton">Hit</button>
+              <button class="chip action-stand" id="standButton">Stand</button>
+              <button class="chip action-double" id="doubleButton">Double</button>
+            </div>
+          </div>
+          <div class="blackjack-table">
+            <div class="round-overlay hidden" id="blackjackResult">WIN</div>
+            <div class="hand-zone dealer-zone">
+              <div class="hand-title"><span>Dealer</span><strong id="dealerScore">0</strong></div>
+              <div class="cards" id="dealerCards"></div>
+            </div>
+            <div class="table-logo">BLACKJACK PAYS 3:2</div>
+            <div class="hand-zone">
+              <div class="hand-title"><span>Player</span><strong id="playerScore">0</strong></div>
+              <div class="cards" id="playerCards"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="game-surface" id="mines" aria-labelledby="minesTitle">
+          <div class="surface-head">
+            <div>
+              <p class="kicker">Mines</p>
+              <h2 id="minesTitle">Reveal gems or cash out</h2>
+            </div>
+            <div class="chip-row">
+              <label class="inline-field">Mines<input id="mineCount" type="number" min="1" max="24" value="5"></label>
+              <button class="chip" id="autoMineButton" type="button">Auto pick</button>
+              <button class="chip cashout" id="cashoutMines">Cashout</button>
+            </div>
+          </div>
+          <div class="mines-stats">
+            <span>Next tile <strong id="nextMineMultiplier">1.18x</strong></span>
+            <span>Cashout <strong id="mineMultiplier">1.00x</strong></span>
+            <span>Safe picks <strong id="safePicks">0</strong></span>
+          </div>
+          <div class="mines-grid" id="minesGrid"></div>
+        </section>
+
+        <section class="game-surface" id="plinko" aria-labelledby="plinkoTitle">
+          <div class="surface-head">
+            <div>
+              <p class="kicker">Plinko</p>
+              <h2 id="plinkoTitle">Risk, rows, multipliers</h2>
+            </div>
+            <div class="chip-row" id="plinkoRisk">
+              <button class="chip active" data-risk="low">Low</button>
+              <button class="chip" data-risk="medium">Medium</button>
+              <button class="chip" data-risk="high">High</button>
+              <label class="inline-field">Rows<input id="plinkoRows" type="number" min="8" max="16" value="12"></label>
+              <button class="chip" id="autoDropButton" type="button">Autodrop</button>
+            </div>
+          </div>
+          <div class="plinko-board" id="plinkoBoard">
+            <div class="ball" id="plinkoBall"></div>
+            <div class="bins" id="plinkoBins"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-layer" id="toastLayer" aria-live="polite"></div>
+  <div class="modal-backdrop hidden" id="statsModal">
+    <section class="stats-modal" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+      <div class="stats-head">
+        <div>
+          <p class="kicker">Session statistics</p>
+          <h2 id="statsTitle">Profit / Loss</h2>
+        </div>
+        <button class="ghost" id="closeStats" type="button">Close</button>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
